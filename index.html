@@ -28,17 +28,22 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
     .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    .container { max-width: var(--max-w); width: 100%; margin: 0 auto; padding: 0 24px; }
+    .grid-2 > *, .grid-3 > *, .grid-4 > *, .vram-wall > *, .triangle-layout > *, .arch-grid > *, .seed-layout > *, .hero-stats > * {
+      min-width: 0;
+    }
 
     /* Navbar */
     nav {
@@ -172,7 +177,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
     }
-    .vram-bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .vram-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
     .vram-track {
       height: 28px; border-radius: 8px; background: var(--surface-alt); overflow: hidden;
       display: flex; position: relative; border: 1px solid var(--border);
@@ -373,11 +378,64 @@
       .hero-stats, .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .vram-wall, .triangle-layout, .arch-grid, .seed-layout, .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .nav-links { display: none; }
+      .bridge { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; padding: 6px 0; }
+      .bridge-pill { width: auto; flex: 1 1 140px; }
+      .bridge-note { width: 100%; order: -1; }
     }
-    @media (max-width: 560px) {
-      .hero-stats, .grid-4 { grid-template-columns: 1fr; }
-      .hero { padding: 56px 0 48px; }
-      section { padding: 52px 0; }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav-inner { height: 58px; gap: 10px; }
+      .brand { font-size: 0.96rem; gap: 8px; min-width: 0; }
+      .brand-sub { display: none; }
+      .nav-cta { padding: 7px 11px; font-size: 0.78rem; flex-shrink: 0; white-space: nowrap; }
+      .hero { padding: 44px 0 40px; }
+      .eyebrow { font-size: 0.68rem; letter-spacing: 0.05em; border-radius: 10px; padding: 6px 10px; line-height: 1.4; max-width: 100%; }
+      .hero h1 { font-size: 2.35rem; }
+      .hero-sub { font-size: 1.05rem; margin-bottom: 24px; }
+      .hero-actions { flex-direction: column; margin-bottom: 32px; }
+      .hero-actions .btn { width: 100%; justify-content: center; padding: 12px 16px; }
+      .hero-stats, .grid-4 { grid-template-columns: 1fr; gap: 12px; }
+      .stat-pill { padding: 14px 16px; }
+      .stat-pill .val { font-size: 1.35rem; }
+      section { padding: 48px 0; }
+      h2 { font-size: 1.55rem; }
+      .sec-lead { font-size: 0.96rem; margin-bottom: 24px; }
+      .card, .tier-panel, .wall-callout, .vram-bar-box, .triangle-box, .compare-card, .bench-box, .seed-target, .big-metric, .road-card {
+        padding: 18px;
+      }
+      .wall-callout .big, .seed-target .amount { font-size: 2.25rem; }
+      .big-metric .num { font-size: 2rem; }
+      .vram-seg { font-size: 0.68rem; padding: 0 4px; }
+      .bench-title { font-size: 0.9rem; }
+      .bench-val { font-size: 0.8rem; }
+      .figure-card { padding: 12px; }
+      .alloc-top { flex-wrap: wrap; gap: 4px 10px; }
+      .alloc-item { padding: 14px 16px; }
+      .cta-section { padding: 52px 0 40px; }
+      .contact-strip { font-size: 0.84rem; word-break: break-word; }
+
+      /* Mobile card layout for Operator Comparison Table (zero horizontal scroll) */
+      .table-wrap { border: none; background: transparent; overflow: visible; }
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        margin-bottom: 14px; overflow: hidden;
+      }
+      tbody tr:last-child { margin-bottom: 0; }
+      tbody td {
+        padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+      }
+      tbody td:last-child { border-bottom: none; }
+      tbody td.metric-col {
+        background: var(--surface-alt); font-size: 0.82rem; text-transform: uppercase;
+        letter-spacing: 0.04em; color: var(--ink-muted); padding: 10px 16px;
+      }
+      tbody td.std-col::before, tbody td.b2-col::before {
+        content: attr(data-label); display: block; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; color: var(--ink-soft);
+      }
+      tbody td.b2-col::before { color: var(--teal); }
     }
   </style>
 </head>
@@ -388,7 +446,7 @@
     <div class="container nav-inner">
       <a class="brand" href="#top">
         <span class="brand-dot"></span>
-        <span>Kalpanā B2 <span style="font-weight:500;color:var(--ink-soft);">by Vijñāna AI</span></span>
+        <span>Kalpanā B2 <span class="brand-sub" style="font-weight:500;color:var(--ink-soft);">by Vijñāna AI</span></span>
       </a>
       <ul class="nav-links">
         <li><a href="#problem">Problem</a></li>
@@ -743,23 +801,23 @@
           <tbody>
             <tr>
               <td class="metric-col">Required GPU Tier</td>
-              <td class="std-col">48 GB – 80 GB (L40S / A100)</td>
-              <td class="b2-col">Existing 24 GB GPU (L4 / A10G)</td>
+              <td class="std-col" data-label="Standard VRAM Stack">48 GB – 80 GB (L40S / A100)</td>
+              <td class="b2-col" data-label="With Kalpanā B2 SDK">Existing 24 GB GPU (L4 / A10G)</td>
             </tr>
             <tr>
               <td class="metric-col">4-Bit 32B Model + 64k KV</td>
-              <td class="std-col">Crashes (OOM on 24 GB)</td>
-              <td class="b2-col">Fits cleanly inside 24 GB VRAM</td>
+              <td class="std-col" data-label="Standard VRAM Stack">Crashes (OOM on 24 GB)</td>
+              <td class="b2-col" data-label="With Kalpanā B2 SDK">Fits cleanly inside 24 GB VRAM</td>
             </tr>
             <tr>
               <td class="metric-col">8B–14B Concurrent Users</td>
-              <td class="std-col">1–2 long-context sessions</td>
-              <td class="b2-col">3×–5× more concurrent sessions</td>
+              <td class="std-col" data-label="Standard VRAM Stack">1–2 long-context sessions</td>
+              <td class="b2-col" data-label="With Kalpanā B2 SDK">3×–5× more concurrent sessions</td>
             </tr>
             <tr>
               <td class="metric-col">Hardware CAPEX Needed</td>
-              <td class="std-col">$12,000+ server upgrade</td>
-              <td class="b2-col">$0 CAPEX (uses host DDR RAM)</td>
+              <td class="std-col" data-label="Standard VRAM Stack">$12,000+ server upgrade</td>
+              <td class="b2-col" data-label="With Kalpanā B2 SDK">$0 CAPEX (uses host DDR RAM)</td>
             </tr>
           </tbody>
         </table>
