@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalpanā B2 — Unlocking Long-Context AI on Mid-Tier 24 GB GPUs | Vijñāna AI</title>
+  <meta name="description" content="Kalpanā B2 by Vijñāna AI (Patent Pending PCT/IB2026/056060): Two-tier spectral KV-block routing that saves 67%–82% GPU KV VRAM and speeds up 64k decode by 23% on 24 GB GPUs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-alt: #f3f2ee;
+      --ink: #171717;
+      --ink-muted: #57534e;
+      --ink-soft: #78716c;
+      --border: #e5e4df;
+      --teal: #0d6e6e;
+      --teal-soft: #e6f3f3;
+      --rust: #c2410c;
+      --rust-soft: #fff1eb;
+      --dark: #14181f;
+      --dark-card: #1c222d;
+      --radius: 14px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 250, 248, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--rust));
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--ink-muted); font-size: 0.88rem; font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      background: var(--dark); color: #fff; text-decoration: none; border: 1px solid transparent;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:disabled {
+      background: var(--surface-alt); color: var(--ink-soft); border-color: var(--border);
+      cursor: not-allowed; opacity: 0.78;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 72px;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(13, 110, 110, 0.09), transparent 65%),
+        radial-gradient(700px 380px at 10% 10%, rgba(194, 65, 12, 0.07), transparent 60%),
+        var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal); background: var(--teal-soft);
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.3rem);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.06;
+      margin-bottom: 16px; color: var(--ink);
+    }
+    .hero h1 span { color: var(--teal); }
+    .hero-sub {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      color: var(--ink-muted); max-width: 720px; font-weight: 400; margin-bottom: 32px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      text-decoration: none; transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: #0a5959; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: #c7c5bc; transform: translateY(-1px); }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .stat-pill .val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    .stat-pill .val.teal { color: var(--teal); }
+    .stat-pill .val.rust { color: var(--rust); }
+    .stat-pill .lbl { font-size: 0.82rem; color: var(--ink-soft); margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 76px 0; border-bottom: 1px solid var(--border); }
+    section.alt { background: var(--surface); }
+    section.dark { background: var(--dark); color: #f5f5f4; border-bottom-color: #262e3d; }
+    .sec-tag {
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--rust); margin-bottom: 10px; display: block;
+    }
+    section.dark .sec-tag { color: #fb923c; }
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px;
+    }
+    .sec-lead {
+      font-size: 1.05rem; color: var(--ink-muted); max-width: 760px; margin-bottom: 36px;
+    }
+    section.dark .sec-lead { color: #a8b3c7; }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px;
+    }
+    section.alt .card { background: var(--bg); }
+    section.dark .card { background: var(--dark-card); border-color: #2c3547; color: #f5f5f4; }
+    .card h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .card p { font-size: 0.94rem; color: var(--ink-muted); }
+    section.dark .card p { color: #b5c0d3; }
+
+    /* Slide 2: VRAM Wall */
+    .vram-wall {
+      display: grid; grid-template-columns: 1fr 1.45fr; gap: 28px; align-items: stretch;
+      margin-bottom: 24px;
+    }
+    .wall-callout {
+      background: var(--dark); color: #fff; border-radius: var(--radius); padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .wall-callout .kicker { font-size: 0.75rem; letter-spacing: 0.1em; color: #fb923c; font-weight: 700; }
+    .wall-callout .big { font-size: 3.1rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin: 10px 0; }
+    .wall-callout p { color: #cbd5e1; font-size: 0.94rem; }
+    .vram-bar-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    }
+    .vram-bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .vram-track {
+      height: 28px; border-radius: 8px; background: var(--surface-alt); overflow: hidden;
+      display: flex; position: relative; border: 1px solid var(--border);
+    }
+    .vram-seg {
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; padding: 0 8px;
+    }
+
+    /* Slide 3: Triangle */
+    .triangle-layout {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center;
+    }
+    .triangle-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px; text-align: center;
+    }
+    .triangle-box svg { width: 100%; max-width: 440px; height: auto; }
+    .compare-stack { display: flex; flex-direction: column; gap: 18px; }
+    .compare-card {
+      border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); background: var(--surface);
+    }
+    .compare-card.before { border-left: 4px dashed var(--ink-soft); }
+    .compare-card.after { border-left: 4px solid var(--rust); background: var(--rust-soft); border-color: #fed7aa; }
+    .compare-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    .compare-card.before .compare-badge { color: var(--ink-soft); }
+    .compare-card.after .compare-badge { color: var(--rust); }
+
+    /* Slide 4: Buyers */
+    .buyer-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--teal-soft); color: var(--teal); margin-bottom: 14px;
+    }
+
+    /* Slide 5: Architecture */
+    .arch-grid {
+      display: grid; grid-template-columns: 1.15fr auto 1fr; gap: 18px; align-items: stretch;
+      margin-bottom: 28px;
+    }
+    .tier-panel {
+      border-radius: var(--radius); padding: 24px; border: 1px solid var(--border);
+      background: var(--surface); display: flex; flex-direction: column; gap: 14px;
+    }
+    .tier-panel.gpu { border-top: 4px solid var(--teal); }
+    .tier-panel.host { border-top: 4px solid var(--ink-soft); }
+    .tier-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .tier-head h3 { font-size: 1.1rem; font-weight: 800; }
+    .tier-cap { font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-alt); color: var(--ink-muted); }
+    .tier-panel.gpu .tier-cap { background: var(--teal-soft); color: var(--teal); }
+    .tier-slot {
+      padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .tier-slot.accent { border-color: #99d5d5; background: #f2fafa; }
+    .tier-slot.rust { border-color: #fdba74; background: #fff7ed; }
+    .tier-slot strong { display: block; font-size: 0.93rem; margin-bottom: 3px; }
+    .tier-slot span { font-size: 0.84rem; color: var(--ink-muted); }
+    .bridge {
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 10px; padding: 14px 12px; text-align: center; min-width: 150px;
+    }
+    .bridge-pill {
+      font-size: 0.76rem; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+      background: var(--dark); color: #fff; width: 100%;
+    }
+    .bridge-pill.out { background: var(--rust); }
+    .bridge-note { font-size: 0.76rem; color: var(--ink-soft); }
+
+    /* Figures */
+    .figure-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-top: 20px;
+    }
+    .figure-card img {
+      width: 100%; height: auto; border-radius: 8px; display: block; cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+    .figure-cap {
+      font-size: 0.84rem; color: var(--ink-soft); margin-top: 12px; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* Slide 6 & 7: Metrics + Benchmark Bars */
+    .big-metric {
+      background: var(--dark-card); border: 1px solid #2c3547; border-radius: var(--radius);
+      padding: 28px 24px;
+    }
+    .big-metric .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 10px; }
+    .big-metric .num.teal { color: #2dd4bf; }
+    .big-metric .num.rust { color: #fb923c; }
+    .big-metric .num.white { color: #ffffff; }
+    .big-metric p { color: #cbd5e1; font-size: 0.94rem; }
+
+    .bench-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 30px; margin-top: 28px; color: var(--ink);
+    }
+    .bench-row { margin-bottom: 22px; }
+    .bench-row:last-of-type { margin-bottom: 14px; }
+    .bench-meta {
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bench-title { font-weight: 700; font-size: 0.98rem; color: var(--ink); }
+    .bench-val { font-size: 0.9rem; font-weight: 600; }
+    .bench-val.dense { color: var(--ink-muted); }
+    .bench-val.teal { color: var(--teal); }
+    .bench-val.rust { color: var(--rust); }
+    .bench-track {
+      height: 24px; border-radius: 7px; background: #e8e7e2; overflow: hidden;
+    }
+    .bench-fill { height: 100%; border-radius: 7px; }
+    .bench-fill.dense { width: 100%; background: #78716c; }
+    .bench-fill.teal { width: 17.6%; background: var(--teal); }
+    .bench-fill.rust { width: 33%; background: var(--rust); }
+    .bench-foot {
+      font-size: 0.84rem; color: var(--ink-soft); border-top: 1px solid var(--border);
+      padding-top: 14px; margin-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+
+    /* Slide 8: Operator Table */
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    th { background: var(--surface-alt); font-weight: 700; font-size: 0.84rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-muted); }
+    th.b2-col { background: var(--teal); color: #fff; }
+    td.metric-col { font-weight: 600; color: var(--ink); }
+    td.std-col { color: var(--ink-muted); }
+    td.b2-col { font-weight: 600; color: var(--teal); background: #f4fbfb; }
+
+    /* Slide 9: Roadmap */
+    .road-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; position: relative; border-top: 4px solid var(--teal);
+    }
+    .road-q { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; color: var(--teal); text-transform: uppercase; margin-bottom: 8px; }
+    .road-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .road-card p { font-size: 0.9rem; color: var(--ink-muted); }
+
+    /* Slide 10: Horizon 2 */
+    .horizon-card ul { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .horizon-card li { font-size: 0.93rem; color: var(--ink-muted); padding-left: 16px; position: relative; }
+    .horizon-card li::before { content: "•"; position: absolute; left: 0; color: var(--teal); font-weight: 800; }
+    .horizon-card.future li::before { color: var(--rust); }
+    .horizon-card li strong { color: var(--ink); }
+
+    /* Slide 11: Seed Ask */
+    .seed-layout { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 28px; align-items: stretch; }
+    .seed-target {
+      background: linear-gradient(155deg, #0d6e6e 0%, #0a4f4f 100%);
+      color: #fff; border-radius: var(--radius); padding: 32px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .seed-target .kicker { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; opacity: 0.85; }
+    .seed-target .amount { font-size: 3.1rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin: 12px 0 6px; }
+    .seed-target .usd { font-size: 1.15rem; opacity: 0.9; font-weight: 600; margin-bottom: 18px; }
+    .seed-target p { font-size: 0.96rem; opacity: 0.92; }
+
+    .alloc-list { display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+    .alloc-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;
+    }
+    .alloc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+    .alloc-name { font-weight: 600; font-size: 0.94rem; }
+    .alloc-val { font-weight: 700; font-size: 0.92rem; color: var(--teal); }
+    .alloc-bar { height: 8px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .alloc-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+    .alloc-fill.rust { background: var(--rust); }
+
+    /* Slide 12: Footer / CTA */
+    .cta-section {
+      background: var(--dark); color: #fff; padding: 80px 0 56px;
+    }
+    .cta-box { max-width: 760px; }
+    .cta-box h2 { color: #fff; margin-bottom: 14px; }
+    .cta-box p { color: #cbd5e1; font-size: 1.08rem; margin-bottom: 28px; }
+    .contact-strip {
+      display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+      padding-top: 28px; margin-top: 36px; border-top: 1px solid #262e3d;
+      font-size: 0.9rem; color: #a8b3c7;
+    }
+    .contact-strip a { color: #2dd4bf; text-decoration: none; font-weight: 500; }
+    .contact-strip a:hover { text-decoration: underline; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(10, 14, 20, 0.88); padding: 24px;
+      align-items: center; justify-content: center; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+
+    @media (max-width: 920px) {
+      .hero-stats, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .vram-wall, .triangle-layout, .arch-grid, .seed-layout, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .hero-stats, .grid-4 { grid-template-columns: 1fr; }
+      .hero { padding: 56px 0 48px; }
+      section { padding: 52px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>Kalpanā B2 <span style="font-weight:500;color:var(--ink-soft);">by Vijñāna AI</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#benchmarks">Benchmarks</a></li>
+        <li><a href="#operators">Operators</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#seed">Seed Ask</a></li>
+      </ul>
+      <button type="button" class="nav-cta" disabled aria-disabled="true" title="Source code access available under NDA">
+        GitHub Code (NDA)
+      </button>
+    </div>
+  </nav>
+
+  <!-- SLIDE 1: Hero -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="eyebrow mono">VIJÑĀNA AI • PATENT PENDING PCT/IB2026/056060</div>
+      <h1>Kalpanā <span>B2</span></h1>
+      <p class="hero-sub">Unlocking Long-Context AI on Mid-Tier 24 GB GPUs</p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#benchmarks">Verified L4 Benchmarks</a>
+        <a class="btn btn-secondary" href="#architecture">System Architecture</a>
+        <a class="btn btn-secondary" href="#contact">Request Pilot / NDA Access</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div class="val teal">67%–82%</div>
+          <div class="lbl">KV-Cache VRAM Saved (9.4 GB → 1.65–3.1 GB)</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val rust">23% Faster</div>
+          <div class="lbl">64k Decode vs. Dense on NVIDIA L4 (K=32)</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val mono">O(1) ~146 MB</div>
+          <div class="lbl">Fixed GPU Spectral Index up to 64k</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val">$0 CAPEX</div>
+          <div class="lbl">Runs on existing 24 GB GPUs + host DDR RAM</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SLIDE 2: 01 • The Enterprise AI Bottleneck -->
+  <section id="problem" class="alt">
+    <div class="container">
+      <span class="sec-tag mono">01 • THE ENTERPRISE AI BOTTLENECK</span>
+      <h2>Why 64k Context Breaks 24 GB GPU Fleets</h2>
+      <p class="sec-lead">
+        Real enterprise AI—legal audits, financial filings, RAG, and coding agents—requires 64k+ context across 50–100+ pages.
+      </p>
+
+      <div class="vram-wall">
+        <div class="wall-callout">
+          <div>
+            <div class="kicker mono">THE 32B VRAM WALL</div>
+            <div class="big">~37–42 GB</div>
+          </div>
+          <p>
+            Total VRAM needed even for a 4-bit 32B model at 64k context—forcing enterprises onto scarce A100/H100 servers.
+          </p>
+        </div>
+
+        <div class="vram-bar-box">
+          <div>
+            <div class="vram-bar-label">
+              <span>Standard 24 GB GPU Limit (L4 / A10G / RTX 4090)</span>
+              <span class="mono">24 GB Capacity</span>
+            </div>
+            <div class="vram-track">
+              <div class="vram-seg" style="width: 57%; background: #334155;">24 GB Card Ceiling</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="vram-bar-label">
+              <span>4-Bit 32B Model + 64k Dense KV Cache</span>
+              <span class="mono" style="color: var(--rust);">~37–42 GB (OOM Crash)</span>
+            </div>
+            <div class="vram-track">
+              <div class="vram-seg" style="width: 48%; background: #475569;">~19 GB Weights</div>
+              <div class="vram-seg" style="width: 45%; background: var(--rust);">~16–18 GB KV Overflow</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="vram-bar-label">
+              <span>With Kalpanā B2 on the Same 24 GB GPU</span>
+              <span class="mono" style="color: var(--teal);">~21 GB Total Used ✓</span>
+            </div>
+            <div class="vram-track">
+              <div class="vram-seg" style="width: 48%; background: #475569;">~19 GB Weights</div>
+              <div class="vram-seg" style="width: 9%; background: var(--teal);">B2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>24 GB GPUs Are the Fleet Standard</h3>
+          <p>Regional clouds and banks run NVIDIA L4, A10G, and RTX 4090 cards—80 GB H100s are scarce and 3× costlier.</p>
+        </div>
+        <div class="card">
+          <h3>Weights Fill the Card</h3>
+          <p>Even a 4-bit 32B model takes ~19 GB of a 24 GB GPU.</p>
+        </div>
+        <div class="card">
+          <h3>Session Memory Overflow</h3>
+          <p>64k documents add ~16–18 GB of KV cache, crashing the server.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: 02 • The 24 GB Inference Trap -->
+  <section id="trap">
+    <div class="container">
+      <span class="sec-tag mono">02 • THE 24 GB INFERENCE TRAP</span>
+      <h2>Kalpanā B2 Breaks the Pick-Two Triangle</h2>
+      <p class="sec-lead">
+        Operators previously had to sacrifice either long context, user concurrency, or mid-tier GPU economics.
+      </p>
+
+      <div class="triangle-layout">
+        <div class="triangle-box">
+          <svg viewBox="0 0 460 360" role="img" aria-label="Pick-Two Triangle comparing Standard 24 GB GPU vs Kalpana B2">
+            <!-- Outer guide triangle -->
+            <polygon points="230,42 58,312 402,312" fill="rgba(194,65,12,0.10)" stroke="#c2410c" stroke-width="3.5" />
+            <!-- Inner grid lines -->
+            <polygon points="230,132 144,267 316,267" fill="none" stroke="#d6d3cd" stroke-width="1.2" />
+            <line x1="230" y1="42" x2="230" y2="222" stroke="#d6d3cd" stroke-width="1.2" />
+            <line x1="58" y1="312" x2="230" y2="222" stroke="#d6d3cd" stroke-width="1.2" />
+            <line x1="402" y1="312" x2="230" y2="222" stroke="#d6d3cd" stroke-width="1.2" />
+            <!-- Before dashed polygon -->
+            <polygon points="230,164 58,312 292,254" fill="rgba(120,113,108,0.22)" stroke="#57534e" stroke-width="2.5" stroke-dasharray="7 6" />
+            <!-- Vertices -->
+            <circle cx="230" cy="42" r="7" fill="#c2410c" />
+            <circle cx="58" cy="312" r="7" fill="#c2410c" />
+            <circle cx="402" cy="312" r="7" fill="#c2410c" />
+            <!-- Labels -->
+            <text x="230" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#171717" font-family="Inter, sans-serif">64K LONG CONTEXT</text>
+            <text x="58" y="340" text-anchor="start" font-size="13" font-weight="800" fill="#171717" font-family="Inter, sans-serif">24 GB GPU COST</text>
+            <text x="402" y="340" text-anchor="end" font-size="13" font-weight="800" fill="#171717" font-family="Inter, sans-serif">CONCURRENT USERS</text>
+          </svg>
+        </div>
+
+        <div class="compare-stack">
+          <div class="compare-card before">
+            <span class="compare-badge mono">BEFORE • STANDARD 24 GB GPU (DASHED)</span>
+            <h3>Pick Only Two Corners</h3>
+            <p>Model weights leave ~4 GB VRAM—capping users at 1–2 sessions or short 8k context.</p>
+          </div>
+
+          <div class="compare-card after">
+            <span class="compare-badge mono">AFTER • KALPANĀ B2 ON 24 GB GPU (SOLID)</span>
+            <h3>All Three on Existing Hardware</h3>
+            <p>Unlocks 64k context and multi-user concurrency on the exact same 24 GB GPU.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: 03 • Who Feels This Pain Most -->
+  <section id="buyers" class="alt">
+    <div class="container">
+      <span class="sec-tag mono">03 • WHO FEELS THIS PAIN MOST</span>
+      <h2>Who Buys Kalpanā B2</h2>
+      <p class="sec-lead">
+        Infrastructure teams running mid-tier 24 GB GPU fleets who need long-context capacity without H100 CapEx.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="buyer-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+          </div>
+          <h3>Regional Neo-Clouds</h3>
+          <p>24 GB GPU operators needing higher user density.</p>
+        </div>
+
+        <div class="card">
+          <div class="buyer-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/><path d="M6 6h.01M6 18h.01M12 9v6"/></svg>
+          </div>
+          <h3>Sovereign AI Clouds</h3>
+          <p>National data centers capped by H100 supply.</p>
+        </div>
+
+        <div class="card">
+          <div class="buyer-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+          </div>
+          <h3>Banks &amp; Telcos</h3>
+          <p>On-premise teams analyzing long private contracts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: 04 • System Architecture -->
+  <section id="architecture">
+    <div class="container">
+      <span class="sec-tag mono">04 • SYSTEM ARCHITECTURE</span>
+      <h2>Two-Tier Memory Hierarchy: 24 GB GPU + Cheap Host RAM</h2>
+      <p class="sec-lead">
+        Kalpanā B2 is not a lossy KV compressor. Exact K and V blocks stay uncompressed in pinned Host RAM while a compact spectral index on GPU selects only the Top-K relevant blocks per decode step.
+      </p>
+
+      <div class="arch-grid">
+        <!-- GPU Panel -->
+        <div class="tier-panel gpu">
+          <div class="tier-head">
+            <h3>24 GB GPU VRAM</h3>
+            <span class="tier-cap mono">~21 GB Total Used</span>
+          </div>
+          <div class="tier-slot">
+            <strong>1. 32B Model Weights (~19 GB)</strong>
+            <span>4-bit quantized weights stay resident for fast compute</span>
+          </div>
+          <div class="tier-slot accent">
+            <strong>2. Kalpanā B2 Index (~146 MB)</strong>
+            <span>Fixed-size spectral carriers scan 64k tokens in O(1)</span>
+          </div>
+          <div class="tier-slot rust">
+            <strong>3. Active Hot KV Buffer (~1.65–3.1 GB)</strong>
+            <span>Only selected blocks moved per step (with GPU hot-block LRU cache)</span>
+          </div>
+        </div>
+
+        <!-- Transfer Bridge -->
+        <div class="bridge">
+          <div class="bridge-pill mono">Top-K Block IDs →</div>
+          <div class="bridge-note mono">PCIe Async Fetch</div>
+          <div class="bridge-pill out mono">← Exact KV Slices</div>
+        </div>
+
+        <!-- Host Panel -->
+        <div class="tier-panel host">
+          <div class="tier-head">
+            <h3>Host DDR5 RAM</h3>
+            <span class="tier-cap mono">64–256 GB Cheap RAM</span>
+          </div>
+          <div class="tier-slot" style="flex:1;">
+            <strong>Full 64k KV-Cache Store</strong>
+            <span>Pinned host RAM holds complete uncompressed history across concurrent users</span>
+          </div>
+          <div class="tier-slot">
+            <strong>Zero Cold Traffic</strong>
+            <span>Cold KV blocks never touch the PCIe bus</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <img src="assets/b2_3tier_architecture.jpg" alt="Kalpanā B2 3-Tier Adaptive KV Cache Architecture" onclick="openLightbox(this.src)" />
+        <div class="figure-cap">
+          <span>Detailed tensor-level 3-tier adaptive routing flow implemented and benchmarked on Qwen3-4B (NVIDIA L4, 24 GB).</span>
+          <span class="mono">Click diagram to enlarge</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDES 6 & 7: 05 • Key System Metrics + 06 • Verified Hardware Benchmarks -->
+  <section id="benchmarks" class="dark">
+    <div class="container">
+      <span class="sec-tag mono">05 • KEY SYSTEM METRICS</span>
+      <h2>Built for Real-Time Production Scale</h2>
+      <p class="sec-lead">
+        Measured closed-loop (real autoregressive generation) on an NVIDIA L4 24 GB GPU.
+      </p>
+
+      <div class="grid-3">
+        <div class="big-metric">
+          <div class="num teal">67%–82%</div>
+          <p>KV-Cache VRAM Saved (9.4 GB → 1.65–3.1 GB)</p>
+        </div>
+        <div class="big-metric">
+          <div class="num rust">23%</div>
+          <p>Faster 64k Decode vs. Dense on L4 (K=32)</p>
+        </div>
+        <div class="big-metric">
+          <div class="num white mono">O(1)</div>
+          <p>Fixed ~146 MB GPU Index up to 64k</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 56px;">
+        <span class="sec-tag mono">06 • VERIFIED HARDWARE BENCHMARKS (NVIDIA L4 • 64K CONTEXT)</span>
+        <h2>67%–82% Less GPU KV Memory Proven on L4</h2>
+      </div>
+
+      <div class="bench-box">
+        <div class="bench-row">
+          <div class="bench-meta">
+            <span class="bench-title">Standard Dense Attention (Full KV in GPU)</span>
+            <span class="bench-val dense mono">9.40 GB GPU KV • 160.8 ms/tok</span>
+          </div>
+          <div class="bench-track"><div class="bench-fill dense"></div></div>
+        </div>
+
+        <div class="bench-row">
+          <div class="bench-meta">
+            <span class="bench-title">Kalpanā B2 — Speed Mode (K=32 • 82% KV Saved)</span>
+            <span class="bench-val teal mono">1.65 GB GPU KV • 123.2 ms/tok (23% Faster)</span>
+          </div>
+          <div class="bench-track"><div class="bench-fill teal"></div></div>
+        </div>
+
+        <div class="bench-row">
+          <div class="bench-meta">
+            <span class="bench-title">Kalpanā B2 — High-Recall Mode (K=64 • 67% KV Saved)</span>
+            <span class="bench-val rust mono">3.10 GB GPU KV • 100% Decoy Exact Match</span>
+          </div>
+          <div class="bench-track"><div class="bench-fill rust"></div></div>
+        </div>
+
+        <div class="bench-foot">
+          <span>Measured end-to-end on Qwen3-4B (same 36-layer, 8-KV-head geometry as Qwen3-8B). Short contexts (≤32k) bypass routing at native speed.</span>
+          <span class="mono" style="color:var(--ink-soft);">Full benchmark package available under NDA</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: 07 • Why Operators Buy -->
+  <section id="operators" class="alt">
+    <div class="container">
+      <span class="sec-tag mono">07 • WHY OPERATORS BUY</span>
+      <h2>Higher Margin per Existing 24 GB GPU</h2>
+      <p class="sec-lead">
+        Unlocking long-context workloads and higher multi-user concurrency without buying new servers.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Operator Metric (64k Context)</th>
+              <th>Standard VRAM Stack</th>
+              <th class="b2-col">With Kalpanā B2 SDK</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="metric-col">Required GPU Tier</td>
+              <td class="std-col">48 GB – 80 GB (L40S / A100)</td>
+              <td class="b2-col">Existing 24 GB GPU (L4 / A10G)</td>
+            </tr>
+            <tr>
+              <td class="metric-col">4-Bit 32B Model + 64k KV</td>
+              <td class="std-col">Crashes (OOM on 24 GB)</td>
+              <td class="b2-col">Fits cleanly inside 24 GB VRAM</td>
+            </tr>
+            <tr>
+              <td class="metric-col">8B–14B Concurrent Users</td>
+              <td class="std-col">1–2 long-context sessions</td>
+              <td class="b2-col">3×–5× more concurrent sessions</td>
+            </tr>
+            <tr>
+              <td class="metric-col">Hardware CAPEX Needed</td>
+              <td class="std-col">$12,000+ server upgrade</td>
+              <td class="b2-col">$0 CAPEX (uses host DDR RAM)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: 08 • 12-Month Execution & Technical Roadmap -->
+  <section id="roadmap">
+    <div class="container">
+      <span class="sec-tag mono">08 • 12-MONTH EXECUTION &amp; TECHNICAL ROADMAP</span>
+      <h2>Retiring L4 Risks &amp; Scaling to Paid Pilots</h2>
+      <p class="sec-lead">
+        A disciplined 12-month software roadmap from verified L4 prototype to commercial vLLM / SGLang SDK deployment.
+      </p>
+
+      <div class="grid-4">
+        <div class="road-card">
+          <div class="road-q mono">Q1 • MONTHS 1–3</div>
+          <h3>Adaptive-K &amp; RULER</h3>
+          <p>Auto K=32/64 switching plus 8B–32B RULER sweeps.</p>
+        </div>
+        <div class="road-card">
+          <div class="road-q mono">Q2 • MONTHS 4–6</div>
+          <h3>vLLM / SGLang SDK</h3>
+          <p>Async PCIe DMA overlap and multi-batch 4–16.</p>
+        </div>
+        <div class="road-card">
+          <div class="road-q mono">Q3 • MONTHS 7–9</div>
+          <h3>Paid Staging Pilots</h3>
+          <p>2–3 Neo-Cloud design partners on live 24 GB fleets.</p>
+        </div>
+        <div class="road-card">
+          <div class="road-q mono">Q4 • MONTHS 10–12</div>
+          <h3>Commercial SDK v1.0</h3>
+          <p>3–5 paying accounts and Series-A readiness.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: 09 • Long-Term Hardware Upside -->
+  <section id="horizon" class="alt">
+    <div class="container">
+      <span class="sec-tag mono">09 • LONG-TERM HARDWARE UPSIDE (GATED OPTIONALITY)</span>
+      <h2>Horizon 2: FPGA &amp; Custom Silicon Path</h2>
+      <p class="sec-lead">
+        100% software focus in the Seed round, with advisor-gated licensing upside for dedicated hardware architectures.
+      </p>
+
+      <div class="grid-2">
+        <div class="card horizon-card">
+          <span class="compare-badge mono" style="color: var(--teal);">NOW • SEED ROUND (100% SOFTWARE)</span>
+          <h3>Zero Hardware CapEx Risk</h3>
+          <ul>
+            <li><strong>Immediate Revenue:</strong> Runs on existing NVIDIA GPUs via vLLM.</li>
+            <li><strong>Capital Discipline:</strong> Zero seed capital spent on silicon fabrication.</li>
+          </ul>
+        </div>
+
+        <div class="card horizon-card future">
+          <span class="compare-badge mono" style="color: var(--rust);">FUTURE • FPGA / SOC LICENSING</span>
+          <h3>Eliminating the PCIe Bottleneck</h3>
+          <ul>
+            <li><strong>Wide Direct DDR Bus:</strong> Removes host PCIe transfer delay completely.</li>
+            <li><strong>Advisor-Gated:</strong> Initiated only upon senior silicon advisor sign-off.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <img src="assets/b2_fpga_soc_concept.jpg" alt="B2 Spectral KV-Routing FPGA and AI SoC Concept Architecture" onclick="openLightbox(this.src)" />
+        <div class="figure-cap">
+          <span>Horizon 2 conceptual FPGA / AI SoC mapping (design concept only — not implemented, not measured).</span>
+          <span class="mono">Click diagram to enlarge</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: 10 • The Seed Ask -->
+  <section id="seed">
+    <div class="container">
+      <span class="sec-tag mono">10 • THE SEED ASK</span>
+      <h2>Raising LKR 25M (~$83k) for 12-Month Runway</h2>
+      <p class="sec-lead">
+        Capital-efficient seed round focused entirely on engineering execution, cloud GPU validation, and Neo-Cloud design partners.
+      </p>
+
+      <div class="seed-layout">
+        <div class="seed-target">
+          <div>
+            <div class="kicker mono">SEED ROUND TARGET</div>
+            <div class="amount">LKR 25M</div>
+            <div class="usd mono">~$83,000 USD • 12-Month Runway</div>
+          </div>
+          <p>100% allocated to shipping the B2 vLLM SDK and closing Neo-Cloud pilots.</p>
+        </div>
+
+        <div class="alloc-list">
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <span class="alloc-name">ML Systems &amp; CUDA Engineering (54%)</span>
+              <span class="alloc-val mono">LKR 13.5M</span>
+            </div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width: 54%;"></div></div>
+          </div>
+
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <span class="alloc-name">Cloud GPU Benchmarks &amp; Staging (18%)</span>
+              <span class="alloc-val mono">LKR 4.5M</span>
+            </div>
+            <div class="alloc-bar"><div class="alloc-fill rust" style="width: 18%;"></div></div>
+          </div>
+
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <span class="alloc-name">GTM, Pilot Onboarding &amp; PCT IP (14%)</span>
+              <span class="alloc-val mono">LKR 3.5M</span>
+            </div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width: 14%;"></div></div>
+          </div>
+
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <span class="alloc-name">Infra, Security &amp; Contingency (14%)</span>
+              <span class="alloc-val mono">LKR 3.5M</span>
+            </div>
+            <div class="alloc-bar"><div class="alloc-fill rust" style="width: 14%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: Next Steps / Footer -->
+  <footer class="cta-section" id="contact">
+    <div class="container">
+      <div class="cta-box">
+        <span class="sec-tag mono">NEXT STEPS</span>
+        <h2>Partnering to Build Efficient Sovereign AI</h2>
+        <p>Closing LKR 25M seed funding &amp; launching our first 24 GB Neo-Cloud design-partner pilot.</p>
+        <div class="hero-actions" style="margin-bottom: 0;">
+          <a class="btn btn-primary" href="mailto:madushaperera@vijñānaai.com">Contact Madusha Perera</a>
+          <button type="button" class="btn btn-secondary" disabled aria-disabled="true" style="background:var(--dark-card);color:#7c8ba1;border-color:#2c3547;cursor:not-allowed;" title="Source code access available under NDA">GitHub Code (NDA)</button>
+        </div>
+      </div>
+
+      <div class="contact-strip">
+        <span><strong>Madusha Perera</strong> • <a href="mailto:madushaperera@vijñānaai.com">madushaperera@vijñānaai.com</a> • Vijñāna AI</span>
+        <span class="mono">Patent Pending PCT/IB2026/056060</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox for Diagrams -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Enlarged architecture diagram" />
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    });
+  </script>
+</body>
+</html>
+
