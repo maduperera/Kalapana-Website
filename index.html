@@ -179,12 +179,31 @@
     }
     .vram-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
     .vram-track {
-      height: 28px; border-radius: 8px; background: var(--surface-alt); overflow: hidden;
+      height: 30px; border-radius: 8px; background: var(--surface-alt); overflow: hidden;
       display: flex; position: relative; border: 1px solid var(--border);
+    }
+    .vram-track::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 57%;
+      border-left: 2px dashed #dc2626; z-index: 3; pointer-events: none;
     }
     .vram-seg {
       height: 100%; display: flex; align-items: center; justify-content: center;
       font-size: 0.75rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; padding: 0 8px;
+      position: relative; z-index: 1;
+    }
+    .vram-oom-zone {
+      position: absolute; top: 0; bottom: 0; left: 57%; right: 0; z-index: 0;
+      background: repeating-linear-gradient(-45deg, rgba(220,38,38,0.06), rgba(220,38,38,0.06) 6px, rgba(220,38,38,0.12) 6px, rgba(220,38,38,0.12) 12px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; color: #b91c1c; letter-spacing: 0.02em; pointer-events: none;
+    }
+    .vram-scale {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; color: var(--ink-soft); padding-top: 2px; position: relative;
+    }
+    .vram-scale .limit-tag {
+      position: absolute; left: 57%; transform: translateX(-50%);
+      color: #dc2626; font-weight: 700; white-space: nowrap;
     }
 
     /* Slide 3: Triangle */
@@ -520,10 +539,11 @@
           <div>
             <div class="vram-bar-label">
               <span>Standard 24 GB GPU Limit (L4 / A10G / RTX 4090)</span>
-              <span class="mono">24 GB Capacity</span>
+              <span class="mono">24 GB Max</span>
             </div>
             <div class="vram-track">
-              <div class="vram-seg" style="width: 57%; background: #334155;">24 GB Card Ceiling</div>
+              <div class="vram-seg" style="width: 57%; background: #334155;">24 GB Physical Limit</div>
+              <div class="vram-oom-zone">Unavailable (OOM Zone)</div>
             </div>
           </div>
 
@@ -533,7 +553,8 @@
               <span class="mono" style="color: var(--rust);">~37–42 GB (OOM Crash)</span>
             </div>
             <div class="vram-track">
-              <div class="vram-seg" style="width: 48%; background: #475569;">~19 GB Weights</div>
+              <div class="vram-oom-zone"></div>
+              <div class="vram-seg" style="width: 45%; background: #475569;">~19 GB Weights</div>
               <div class="vram-seg" style="width: 45%; background: var(--rust);">~16–18 GB KV Overflow</div>
             </div>
           </div>
@@ -541,12 +562,19 @@
           <div>
             <div class="vram-bar-label">
               <span>With Kalpanā B2 on the Same 24 GB GPU</span>
-              <span class="mono" style="color: var(--teal);">~21 GB Total Used ✓</span>
+              <span class="mono" style="color: var(--teal);">~21 GB Used (~3 GB Free) ✓</span>
             </div>
             <div class="vram-track">
-              <div class="vram-seg" style="width: 48%; background: #475569;">~19 GB Weights</div>
-              <div class="vram-seg" style="width: 9%; background: var(--teal);">B2</div>
+              <div class="vram-oom-zone"></div>
+              <div class="vram-seg" style="width: 45%; background: #475569;">~19 GB Weights</div>
+              <div class="vram-seg" style="width: 5.5%; background: var(--teal); padding: 0 3px;">B2</div>
             </div>
+          </div>
+
+          <div class="vram-scale mono">
+            <span>0 GB</span>
+            <span class="limit-tag">▲ 24 GB Hard Limit</span>
+            <span>42 GB</span>
           </div>
         </div>
       </div>
